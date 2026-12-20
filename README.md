@@ -6,7 +6,7 @@
 
 > Guia técnico e diário de engenharia de uma instalação independente do **Assetto Corsa original** (Steam App ID 244210) no Bazzite KDE, com Custom Shaders Patch, Pure, volante Logitech e preparação para VR. Não é uma distribuição do jogo ou de seus mods.
 
-**Última revisão documental:** 6 de dezembro de 2026.  
+**Última revisão documental:** 20 de dezembro de 2026.  
 **English summary:** A reproducible troubleshooting record for Assetto Corsa on Bazzite KDE, including a native Linux filesystem installation, Proton/.NET launcher recovery, CSP symbol resolution, Pure weather setup, wheel input and resource validation. Desktop gameplay was verified; VR, alternative launchers and performance automation remain work in progress.
 
 ## Sumário
@@ -36,7 +36,8 @@
 | Logitech G923 e câmbio FreeJoy JACK-SQ | ✅ Mapeados pelo launcher original |
 | TrueForce sintetizado (LogiWheel) | 🧪 Ajuste geral em tempo real testado; desenvolvimento separado |
 | CM-RS / ProLauncher | ⏳ Integração com runtime atual pendente |
-| Gamescope / navegação por controle | ⏳ Validação pendente |
+| TrueForce no Gaming Mode / G923 | ✅ Funcionamento confirmado com AC15B no ambiente de referência |
+| Gamescope / navegação por controle | ⏳ Navegação e proteção de tela ainda não validadas |
 | Pico 4 / VR | ⏳ Não validado neste jogo |
 | AC Performance Lab | 🧪 Uma captura real salva; métricas e automação incompletas |
 
@@ -188,6 +189,19 @@ O perfil validado utilizou `INPUT_METHOD=WHEEL`. O volante foi configurado a 900
 
 O driver `hid-logitech-dd` v0.43.1 e o LogiWheel foram integrados posteriormente. Um supervisor de sessão resolve a retenção do relay após o fechamento do simulador, sem confundir o retorno ao launcher com o encerramento do jogo. A documentação do mixer e seu desenvolvimento ficam em [Rotary-s-Trueforce-mixer](https://github.com/RotaryMaster/Rotary-s-Trueforce-mixer).
 
+### 7. AC15B: TrueForce no Gaming Mode
+
+**Validado pelo mantenedor em 20/12/2026** no ambiente de referência: o TrueForce voltou a funcionar com o G923 no Gaming Mode da Steam. A validação física é um relato de teste, não uma matriz de compatibilidade. Proteção de tela, VR e navegação por controle continuam pendentes.
+
+A captura AC15A viu o G923 acessível e o simulador escutando, mas o `logi-launch` deixou o jogo sem identificação e pulou o relay. O AC15B normaliza o PATH e o App ID apenas no lançamento do Assetto Corsa original em Gamescope, valida o plano de FFB nativo e usa o relay já presente no prefixo. Não substitui o driver, o supervisor, o Proton nem arquivos da instalação Windows.
+
+**Pré-requisitos:** a estrutura local descrita acima, o supervisor `Scripts/ac-session-supervisor.py`, LogiWheel e `logi-launch` instalados e o relay no prefixo Linux do App ID 244210. É uma correção para uma instalação existente, não um instalador genérico.
+
+1. Feche o jogo, salve a linha atual das opções de inicialização da Steam e rode `bash scripts/AC15B-TrueForce-Gaming.sh` a partir deste repositório.
+2. Após `AC15B_PREPARADO_TESTE_REAL_PENDENTE`, coloque **somente** a linha indicada em `OPCOES_STEAM` na entrada original do jogo. Fora do Gaming Mode, o wrapper mantém a cadeia anterior de supervisor e launcher.
+3. Teste a vibração em pista e o encerramento do jogo. De volta ao KDE, execute `bash scripts/AC15B-TrueForce-Gaming.sh --relatorio` para ler o log mais recente. Em caso de pré-validação malsucedida, o jogo usa a cadeia original e o motivo fica em `Relatorios/AC15B-Gaming-*.log`.
+4. Para reverter, restaure a linha salva no passo 1. No ambiente de referência anterior ao AC15B, ela corresponde à linha `ROLLBACK_OPCOES_STEAM` emitida pelo instalador.
+
 ## Performance Lab
 
 Protótipo de app Lua do CSP com coleta amostral e histórico planejado. AC12G instalou a primeira versão. O relatório AC11N/PERF01B confirmou uma captura:
@@ -223,8 +237,9 @@ A próxima arquitetura separa coleta de interface, identifica versões e configu
 | AC12D–F | Rain FX, investigação de física/áudio e inspeção do SDK Lua |
 | AC12G | Recursos CSP/VAO e Performance Lab Alpha 0.1 instalados |
 | AC11N/PERF01B | Auditoria da captura real e identificação de limitações de telemetria/interface |
+| AC15A–B | Relay do TrueForce recuperado no Gaming Mode; funcionamento confirmado no G923 |
 
-A sequência documenta as principais etapas recuperáveis até 06/12/2026. Não representa uma cópia integral de todos os logs ou scripts históricos.
+A sequência documenta as principais etapas recuperáveis até 20/12/2026. Não representa uma cópia integral de todos os logs ou scripts históricos.
 
 ## Diagnóstico e segurança
 
@@ -264,4 +279,4 @@ Princípios do projeto: identificar versões e causas antes de alterar; backup e
 
 O arquivo [LICENSE](LICENSE) existente aplica-se ao material original deste repositório nos termos cabíveis. Assetto Corsa, Pure, CSP, mods, binários, recursos e projetos externos mantêm suas respectivas licenças e direitos. Não redistribuímos jogo, DLCs, previews pagos ou conteúdo proprietário. Este é um projeto independente, não afiliado aos fabricantes ou desenvolvedores citados.
 
-**Escopo desta publicação:** documentação histórica e técnica; os instaladores locais ainda não foram sincronizados para este repositório. Não há release instalável neste snapshot.
+**Escopo desta publicação:** documentação histórica e técnica e o [script AC15B](scripts/AC15B-TrueForce-Gaming.sh). Os demais instaladores locais não foram sincronizados; não há release completa.
